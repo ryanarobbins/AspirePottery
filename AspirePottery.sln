@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AspirePottery.AppHost", "AspirePottery.AppHost\AspirePottery.AppHost.csproj", "{A36220D9-4229-4B39-80B7-E98897CC9D03}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AspirePottery.ServiceDefaults", "AspirePottery.ServiceDefaults\AspirePottery.ServiceDefaults.csproj", "{38EB56D6-F68A-4ED6-A4B2-46369AE851CC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AspirePottery.ApiService", "AspirePottery.ApiService\AspirePottery.ApiService.csproj", "{6813961D-8E28-4B0D-8274-E569E294C44E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AspirePottery.Web", "AspirePottery.Web\AspirePottery.Web.csproj", "{60DD7492-B8FA-41CB-9DE9-577A045E9EE9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A36220D9-4229-4B39-80B7-E98897CC9D03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A36220D9-4229-4B39-80B7-E98897CC9D03}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A36220D9-4229-4B39-80B7-E98897CC9D03}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A36220D9-4229-4B39-80B7-E98897CC9D03}.Release|Any CPU.Build.0 = Release|Any CPU
+		{38EB56D6-F68A-4ED6-A4B2-46369AE851CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{38EB56D6-F68A-4ED6-A4B2-46369AE851CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{38EB56D6-F68A-4ED6-A4B2-46369AE851CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{38EB56D6-F68A-4ED6-A4B2-46369AE851CC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6813961D-8E28-4B0D-8274-E569E294C44E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6813961D-8E28-4B0D-8274-E569E294C44E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6813961D-8E28-4B0D-8274-E569E294C44E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6813961D-8E28-4B0D-8274-E569E294C44E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{60DD7492-B8FA-41CB-9DE9-577A045E9EE9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{60DD7492-B8FA-41CB-9DE9-577A045E9EE9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{60DD7492-B8FA-41CB-9DE9-577A045E9EE9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{60DD7492-B8FA-41CB-9DE9-577A045E9EE9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
