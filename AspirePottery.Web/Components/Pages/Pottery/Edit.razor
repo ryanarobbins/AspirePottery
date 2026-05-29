@@ -1,0 +1,81 @@
+@page "/pottery/new"
+@page "/pottery/{Id:int}/edit"
+@inject PotteryApiClient Api
+@inject NavigationManager Nav
+@rendermode InteractiveServer
+
+<PageTitle>@(Id is null ? "Add Pottery Piece" : "Edit Pottery Piece")</PageTitle>
+
+<h1>@(Id is null ? "Add Pottery Piece" : "Edit Pottery Piece")</h1>
+
+@if (model is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="model" OnValidSubmit="Save" FormName="pottery-edit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <InputText class="form-control" @bind-Value="model.Name" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Clay Type</label>
+            <InputSelect class="form-select" @bind-Value="model.ClayType">
+                <option value="Stoneware">Stoneware</option>
+                <option value="Earthenware">Earthenware</option>
+                <option value="Porcelain">Porcelain</option>
+                <option value="Terracotta">Terracotta</option>
+                <option value="Other">Other</option>
+            </InputSelect>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Status</label>
+            <InputSelect class="form-select" @bind-Value="model.Status">
+                @foreach (var status in Enum.GetValues<PotteryStatus>())
+                {
+                    <option value="@status">@status</option>
+                }
+            </InputSelect>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Artist Name</label>
+            <InputText class="form-control" @bind-Value="model.ArtistName" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <InputTextArea class="form-control" rows="3" @bind-Value="model.Notes" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary ms-2" href="/pottery">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private PotteryItem? model;
+
+    protected override async Task OnInitializedAsync()
+    {
+        model = Id is int id
+            ? await Api.GetPotteryItemAsync(id) ?? new PotteryItem()
+            : new PotteryItem { ClayType = "Stoneware" };
+    }
+
+    private async Task Save()
+    {
+        if (model is null) return;
+
+        if (Id is null)
+            await Api.CreatePotteryItemAsync(model);
+        else
+            await Api.UpdatePotteryItemAsync(Id.Value, model);
+
+        Nav.NavigateTo("/pottery");
+    }
+}

@@ -1,0 +1,76 @@
+@page "/pottery"
+@inject PotteryApiClient Api
+@inject NavigationManager Nav
+@rendermode InteractiveServer
+
+<PageTitle>Pottery Inventory</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Pottery Inventory</h1>
+    <a class="btn btn-primary" href="/pottery/new">+ Add Piece</a>
+</div>
+
+@if (items is null)
+{
+    <p>Loading...</p>
+}
+else if (items.Length == 0)
+{
+    <p class="text-muted">No pottery pieces yet. Add one to get started!</p>
+}
+else
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Clay Type</th>
+                <th>Status</th>
+                <th>Artist</th>
+                <th>Notes</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in items)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.ClayType</td>
+                    <td><span class="badge @StatusBadge(item.Status)">@item.Status</span></td>
+                    <td>@item.ArtistName</td>
+                    <td class="text-muted small">@item.Notes</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-secondary" href="/pottery/@item.Id/edit">Edit</a>
+                        <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => Delete(item.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private PotteryItem[]? items;
+
+    protected override async Task OnInitializedAsync()
+    {
+        items = await Api.GetPotteryAsync() ?? [];
+    }
+
+    private async Task Delete(int id)
+    {
+        await Api.DeletePotteryItemAsync(id);
+        items = await Api.GetPotteryAsync() ?? [];
+    }
+
+    private static string StatusBadge(PotteryStatus status) => status switch
+    {
+        PotteryStatus.Greenware => "bg-secondary",
+        PotteryStatus.Bisque    => "bg-warning text-dark",
+        PotteryStatus.Glazed    => "bg-info text-dark",
+        PotteryStatus.Fired     => "bg-primary",
+        PotteryStatus.Complete  => "bg-success",
+        _                       => "bg-light text-dark"
+    };
+}

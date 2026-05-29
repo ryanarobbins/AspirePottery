@@ -1,0 +1,129 @@
+@page "/kiln/new"
+@page "/kiln/{Id:int}/edit"
+@inject PotteryApiClient Api
+@inject NavigationManager Nav
+@rendermode InteractiveServer
+
+<PageTitle>@(Id is null ? "Log Kiln Firing" : "Edit Kiln Firing")</PageTitle>
+
+<h1>@(Id is null ? "Log Kiln Firing" : "Edit Kiln Firing")</h1>
+
+@if (!ready)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="model" OnValidSubmit="Save" FormName="kiln-edit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">Firing Date</label>
+            <InputDate class="form-control" @bind-Value="model.FiringDate" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Firing Type</label>
+            <InputSelect class="form-select" @bind-Value="model.FiringType">
+                <option value="Bisque">Bisque</option>
+                <option value="Glaze">Glaze</option>
+            </InputSelect>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Temperature (°F)</label>
+            <InputNumber class="form-control" @bind-Value="model.TemperatureFahrenheit" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <InputTextArea class="form-control" rows="3" @bind-Value="model.Notes" />
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Pottery Pieces in This Firing</label>
+            @if (allPieces.Count == 0)
+            {
+                <p class="text-muted small">No pottery pieces in inventory yet.</p>
+            }
+            else
+            {
+                <div class="list-group">
+                    @foreach (var piece in allPieces)
+                    {
+                        <label class="list-group-item">
+                            <input class="form-check-input me-2" type="checkbox"
+                                   checked="@selectedIds.Contains(piece.Id)"
+                                   @onchange="e => TogglePiece(piece.Id, (bool)(e.Value ?? false))" />
+                            @piece.Name <span class="text-muted small">(@piece.ArtistName)</span>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary ms-2" href="/kiln">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+
+    private FiringFormModel model = new();
+    private List<PotteryItem> allPieces = [];
+    private HashSet<int> selectedIds = [];
+    private bool ready;
+
+    protected override async Task OnInitializedAsync()
+    {
+        allPieces = (await Api.GetPotteryAsync() ?? []).ToList();
+
+        if (Id is int id)
+        {
+            var firing = await Api.GetKilnFiringAsync(id);
+            if (firing is not null)
+            {
+                model = new FiringFormModel
+                {
+                    FiringDate = firing.FiringDate,
+                    FiringType = firing.FiringType,
+                    TemperatureFahrenheit = firing.TemperatureFahrenheit,
+                    Notes = firing.Notes
+                };
+                selectedIds = firing.PotteryItemIds.ToHashSet();
+            }
+        }
+
+        ready = true;
+    }
+
+    private void TogglePiece(int pieceId, bool isChecked)
+    {
+        if (isChecked) selectedIds.Add(pieceId);
+        else selectedIds.Remove(pieceId);
+    }
+
+    private async Task Save()
+    {
+        var request = new KilnFiringRequest(
+            model.FiringDate,
+            model.TemperatureFahrenheit,
+            model.FiringType,
+            model.Notes,
+            [.. selectedIds]);
+
+        if (Id is null)
+            await Api.CreateKilnFiringAsync(request);
+        else
+            await Api.UpdateKilnFiringAsync(Id.Value, request);
+
+        Nav.NavigateTo("/kiln");
+    }
+
+    private class FiringFormModel
+    {
+        public DateTime FiringDate { get; set; } = DateTime.Today;
+        public string FiringType { get; set; } = "Bisque";
+        public int TemperatureFahrenheit { get; set; } = 1940;
+        public string? Notes { get; set; }
+    }
+}

@@ -1,0 +1,66 @@
+@page "/kiln"
+@inject PotteryApiClient Api
+@inject NavigationManager Nav
+@rendermode InteractiveServer
+
+<PageTitle>Kiln Firing Log</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Kiln Firing Log</h1>
+    <a class="btn btn-primary" href="/kiln/new">+ Log Firing</a>
+</div>
+
+@if (firings is null)
+{
+    <p>Loading...</p>
+}
+else if (firings.Length == 0)
+{
+    <p class="text-muted">No firings logged yet.</p>
+}
+else
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Temp (°F)</th>
+                <th>Pieces</th>
+                <th>Notes</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var firing in firings)
+            {
+                <tr>
+                    <td>@firing.FiringDate.ToLocalTime().ToString("MMM d, yyyy")</td>
+                    <td><span class="badge @(firing.FiringType == "Glaze" ? "bg-primary" : "bg-warning text-dark")">@firing.FiringType</span></td>
+                    <td>@firing.TemperatureFahrenheit°</td>
+                    <td>@firing.PieceCount</td>
+                    <td class="text-muted small">@firing.Notes</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-secondary" href="/kiln/@firing.Id/edit">Edit</a>
+                        <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => Delete(firing.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private KilnFiringSummary[]? firings;
+
+    protected override async Task OnInitializedAsync()
+    {
+        firings = await Api.GetKilnFiringsAsync() ?? [];
+    }
+
+    private async Task Delete(int id)
+    {
+        await Api.DeleteKilnFiringAsync(id);
+        firings = await Api.GetKilnFiringsAsync() ?? [];
+    }
+}
