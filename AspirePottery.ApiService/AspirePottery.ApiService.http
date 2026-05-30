@@ -1,6 +1,90 @@
+# AspirePottery API – HTTP scratch pad
+#
+# This file lets you send test requests to the API directly from your IDE.
+#
+# VS Code: install the "REST Client" extension (humao.rest-client), then click
+#          the "Send Request" link that appears above each request block.
+# Visual Studio: open this file and use the play button next to each request.
+#
+# Port 5342 is pinned in the AppHost via .WithHttpEndpoint(port: 5342) so this
+# address is stable across restarts.
+
 @ApiService_HostAddress = http://localhost:5342
 
-GET {{ApiService_HostAddress}}/weatherforecast/
+# ---------------------------------------------------------------------------
+# Pottery Items
+# ---------------------------------------------------------------------------
+
+### List all pottery items
+GET {{ApiService_HostAddress}}/pottery
 Accept: application/json
 
-###
+### Get a single pottery item (replace 1 with a real id)
+GET {{ApiService_HostAddress}}/pottery/1
+Accept: application/json
+
+### Create a pottery item
+POST {{ApiService_HostAddress}}/pottery
+Content-Type: application/json
+
+{
+  "name": "Test Bowl",
+  "clayType": "Stoneware",
+  "status": 0,
+  "artistName": "Workshop Demo",
+  "notes": "Created via HTTP file"
+}
+
+### Update a pottery item (replace 1 with a real id)
+PUT {{ApiService_HostAddress}}/pottery/1
+Content-Type: application/json
+
+{
+  "name": "Test Bowl (updated)",
+  "clayType": "Porcelain",
+  "status": 2,
+  "artistName": "Workshop Demo",
+  "notes": "Updated via HTTP file"
+}
+
+### Delete a pottery item (replace 1 with a real id)
+DELETE {{ApiService_HostAddress}}/pottery/1
+
+# ---------------------------------------------------------------------------
+# Kiln Firings
+# ---------------------------------------------------------------------------
+
+### List all kiln firings
+GET {{ApiService_HostAddress}}/kiln
+Accept: application/json
+
+### Get a single kiln firing (replace 1 with a real id)
+GET {{ApiService_HostAddress}}/kiln/1
+Accept: application/json
+
+### Create a kiln firing (potteryItemIds references existing pottery item ids)
+POST {{ApiService_HostAddress}}/kiln
+Content-Type: application/json
+
+{
+  "firingDate": "2026-05-29T12:00:00Z",
+  "temperatureFahrenheit": 1940,
+  "firingType": "Bisque",
+  "notes": "Test firing via HTTP file",
+  "potteryItemIds": [1, 2]
+}
+
+### Update a kiln firing (replace 1 with a real id)
+PUT {{ApiService_HostAddress}}/kiln/1
+Content-Type: application/json
+
+{
+  "firingDate": "2026-05-29T12:00:00Z",
+  "temperatureFahrenheit": 2300,
+  "firingType": "Glaze",
+  "notes": "Updated via HTTP file",
+  "potteryItemIds": [1]
+}
+
+### Delete a kiln firing (replace 1 with a real id)
+DELETE {{ApiService_HostAddress}}/kiln/1

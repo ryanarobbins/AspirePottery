@@ -10,13 +10,6 @@ builder.AddServiceDefaults();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddOutputCache();
-
-builder.Services.AddHttpClient<WeatherApiClient>(client =>
-{
-    client.BaseAddress = new("https+http://apiservice");
-});
-
 builder.Services.AddHttpClient<PotteryApiClient>(client =>
 {
     client.BaseAddress = new("https+http://apiservice");
