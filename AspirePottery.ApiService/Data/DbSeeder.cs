@@ -10,11 +10,11 @@ public static class DbSeeder
 
         var items = new List<PotteryItem>
         {
-            new() { Name = "Tall Vase #1",      ClayType = "Stoneware",   Status = PotteryStatus.Complete,  ArtistName = "Maya Chen",   Notes = "Celadon glaze" },
-            new() { Name = "Bowl Set A",         ClayType = "Earthenware", Status = PotteryStatus.Glazed,    ArtistName = "James Rivera" },
-            new() { Name = "Mug — Morning Blue", ClayType = "Porcelain",   Status = PotteryStatus.Bisque,    ArtistName = "Sara Kim",    Notes = "Awaiting second firing" },
-            new() { Name = "Teapot #3",          ClayType = "Stoneware",   Status = PotteryStatus.Greenware, ArtistName = "Maya Chen" },
-            new() { Name = "Serving Platter",    ClayType = "Earthenware", Status = PotteryStatus.Fired,     ArtistName = "Tom Walsh",   Notes = "Terracotta red" },
+            new() { Name = "Tall Vase #1",      ClayType = "Stoneware",   Status = PotteryStatus.Complete,  ArtistName = "Maya Chen",   ContactPhone = "+12065550101", Notes = "Celadon glaze" },
+            new() { Name = "Bowl Set A",         ClayType = "Earthenware", Status = PotteryStatus.Glazed,    ArtistName = "James Rivera", ContactPhone = "+13105550182" },
+            new() { Name = "Mug — Morning Blue", ClayType = "Porcelain",   Status = PotteryStatus.Bisque,    ArtistName = "Sara Kim",    ContactPhone = "+14155550193", Notes = "Awaiting second firing" },
+            new() { Name = "Teapot #3",          ClayType = "Stoneware",   Status = PotteryStatus.Greenware, ArtistName = "Maya Chen",   ContactPhone = "+12065550101" },
+            new() { Name = "Serving Platter",    ClayType = "Earthenware", Status = PotteryStatus.Fired,     ArtistName = "Tom Walsh",   ContactPhone = "+15035550174", Notes = "Terracotta red" },
         };
 
         db.PotteryItems.AddRange(items);

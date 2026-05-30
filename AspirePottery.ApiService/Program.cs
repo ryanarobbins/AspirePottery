@@ -1,5 +1,6 @@
 using AspirePottery.ApiService.Data;
 using AspirePottery.ApiService.Data.Models;
+using AspirePottery.ApiService.Sms;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,11 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<PotteryDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("pottery-db")
         ?? "Data Source=pottery.db"));
+
+if (builder.Configuration["Sms:AccountSid"] is not null)
+    builder.Services.AddSingleton<ISmsService, TwilioSmsService>();
+else
+    builder.Services.AddSingleton<ISmsService, ConsoleSmsService>();
 
 var app = builder.Build();
 
@@ -47,18 +53,33 @@ app.MapPost("/pottery", async (PotteryItem item, PotteryDbContext db) =>
     return Results.Created($"/pottery/{item.Id}", item);
 });
 
-app.MapPut("/pottery/{id:int}", async (int id, PotteryItem updated, PotteryDbContext db) =>
+app.MapPut("/pottery/{id:int}", async (int id, PotteryItem updated, PotteryDbContext db, ISmsService sms) =>
 {
     var item = await db.PotteryItems.FindAsync(id);
     if (item is null) return Results.NotFound();
 
-    item.Name = updated.Name;
-    item.ClayType = updated.ClayType;
-    item.Status = updated.Status;
-    item.ArtistName = updated.ArtistName;
-    item.Notes = updated.Notes;
+    var previousStatus = item.Status;
+
+    item.Name         = updated.Name;
+    item.ClayType     = updated.ClayType;
+    item.Status       = updated.Status;
+    item.ArtistName   = updated.ArtistName;
+    item.ContactPhone = updated.ContactPhone;
+    item.Notes        = updated.Notes;
 
     await db.SaveChangesAsync();
+
+    // Send SMS only on the Fired → ReadyForPickup transition
+    if (previousStatus == PotteryStatus.Fired
+        && item.Status == PotteryStatus.ReadyForPickup
+        && !string.IsNullOrWhiteSpace(item.ContactPhone))
+    {
+        await sms.SendAsync(
+            item.ContactPhone,
+            $"Hi {item.ArtistName}! Your piece \"{item.Name}\" is out of the kiln " +
+            $"and ready to pick up at Clay & Fire Studio.");
+    }
+
     return Results.Ok(item);
 });
 

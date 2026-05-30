@@ -6,7 +6,7 @@ namespace AspirePottery.Web;
 // Shared DTOs (mirror the API's shape)
 // ---------------------------------------------------------------------------
 
-public enum PotteryStatus { Greenware, Bisque, Glazed, Fired, Complete }
+public enum PotteryStatus { Greenware, Bisque, Glazed, Fired, ReadyForPickup, Complete }
 
 public class PotteryItem
 {
@@ -15,6 +15,7 @@ public class PotteryItem
     public string ClayType { get; set; } = "";
     public PotteryStatus Status { get; set; }
     public string ArtistName { get; set; } = "";
+    public string? ContactPhone { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; }
 }

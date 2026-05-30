@@ -3,3 +3,8 @@ obj/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/
+
+# SQLite databases — generated at runtime, never commit
+*.db
+*.db-shm
+*.db-wal

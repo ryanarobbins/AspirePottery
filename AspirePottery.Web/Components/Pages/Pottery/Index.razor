@@ -21,7 +21,7 @@ else if (items.Length == 0)
 }
 else
 {
-    <table class="table table-hover">
+    <table class="table table-hover align-middle">
         <thead>
             <tr>
                 <th>Name</th>
@@ -38,10 +38,16 @@ else
                 <tr>
                     <td>@item.Name</td>
                     <td>@item.ClayType</td>
-                    <td><span class="badge @StatusBadge(item.Status)">@item.Status</span></td>
+                    <td><span class="badge @StatusBadge(item.Status)">@StatusLabel(item.Status)</span></td>
                     <td>@item.ArtistName</td>
                     <td class="text-muted small">@item.Notes</td>
-                    <td>
+                    <td class="text-nowrap">
+                        @if (item.Status == PotteryStatus.Fired)
+                        {
+                            <button class="btn btn-sm btn-success me-1" @onclick="() => MarkReadyForPickup(item)">
+                                Out of Kiln
+                            </button>
+                        }
                         <a class="btn btn-sm btn-outline-secondary" href="/pottery/@item.Id/edit">Edit</a>
                         <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => Delete(item.Id)">Delete</button>
                     </td>
@@ -59,19 +65,44 @@ else
         items = await Api.GetPotteryAsync() ?? [];
     }
 
+    private async Task MarkReadyForPickup(PotteryItem item)
+    {
+        var updated = new PotteryItem
+        {
+            Id           = item.Id,
+            Name         = item.Name,
+            ClayType     = item.ClayType,
+            Status       = PotteryStatus.ReadyForPickup,
+            ArtistName   = item.ArtistName,
+            ContactPhone = item.ContactPhone,
+            Notes        = item.Notes,
+            CreatedAt    = item.CreatedAt
+        };
+
+        await Api.UpdatePotteryItemAsync(item.Id, updated);
+        items = await Api.GetPotteryAsync() ?? [];
+    }
+
     private async Task Delete(int id)
     {
         await Api.DeletePotteryItemAsync(id);
         items = await Api.GetPotteryAsync() ?? [];
     }
 
+    private static string StatusLabel(PotteryStatus status) => status switch
+    {
+        PotteryStatus.ReadyForPickup => "Ready for Pickup",
+        _ => status.ToString()
+    };
+
     private static string StatusBadge(PotteryStatus status) => status switch
     {
-        PotteryStatus.Greenware => "bg-secondary",
-        PotteryStatus.Bisque    => "bg-warning text-dark",
-        PotteryStatus.Glazed    => "bg-info text-dark",
-        PotteryStatus.Fired     => "bg-primary",
-        PotteryStatus.Complete  => "bg-success",
-        _                       => "bg-light text-dark"
+        PotteryStatus.Greenware      => "bg-secondary",
+        PotteryStatus.Bisque         => "bg-warning text-dark",
+        PotteryStatus.Glazed         => "bg-info text-dark",
+        PotteryStatus.Fired          => "bg-primary",
+        PotteryStatus.ReadyForPickup => "bg-success",
+        PotteryStatus.Complete       => "bg-dark",
+        _                            => "bg-light text-dark"
     };
 }
