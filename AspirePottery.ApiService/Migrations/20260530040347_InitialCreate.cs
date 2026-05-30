@@ -15,12 +15,12 @@ namespace AspirePottery.ApiService.Migrations
                 name: "KilnFirings",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    FiringDate = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    TemperatureFahrenheit = table.Column<int>(type: "INTEGER", nullable: false),
-                    FiringType = table.Column<string>(type: "TEXT", nullable: false),
-                    Notes = table.Column<string>(type: "TEXT", nullable: true)
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FiringDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TemperatureFahrenheit = table.Column<int>(type: "int", nullable: false),
+                    FiringType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -31,14 +31,16 @@ namespace AspirePottery.ApiService.Migrations
                 name: "PotteryItems",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", nullable: false),
-                    ClayType = table.Column<string>(type: "TEXT", nullable: false),
-                    Status = table.Column<int>(type: "INTEGER", nullable: false),
-                    ArtistName = table.Column<string>(type: "TEXT", nullable: false),
-                    Notes = table.Column<string>(type: "TEXT", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ClayType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    ArtistName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ContactPhone = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PictureBlobName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -49,8 +51,8 @@ namespace AspirePottery.ApiService.Migrations
                 name: "KilnFiringItems",
                 columns: table => new
                 {
-                    KilnFiringId = table.Column<int>(type: "INTEGER", nullable: false),
-                    PotteryItemId = table.Column<int>(type: "INTEGER", nullable: false)
+                    KilnFiringId = table.Column<int>(type: "int", nullable: false),
+                    PotteryItemId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {

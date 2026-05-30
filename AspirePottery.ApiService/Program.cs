@@ -12,8 +12,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<PotteryDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("pottery-db")
-        ?? "Data Source=pottery.db"));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("pottery-db")));
 
 // Aspire injects the Azurite (local) or Azure Storage (cloud) connection string
 builder.AddAzureBlobServiceClient("pottery-blobs");

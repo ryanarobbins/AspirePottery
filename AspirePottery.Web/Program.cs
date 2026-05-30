@@ -15,8 +15,7 @@ builder.Services.AddRazorPages();
 
 // Identity backed by its own SQLite database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("identity-db")
-        ?? "Data Source=identity.db"));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("identity-db")));
 
 builder.Services.AddAuthentication(options =>
 {
