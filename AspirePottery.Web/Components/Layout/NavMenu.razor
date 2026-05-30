@@ -1,6 +1,6 @@
 ﻿<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">AspirePottery</a>
+        <a class="navbar-brand" href="">Clay &amp; Fire Studio</a>
     </div>
 </div>
 
@@ -26,5 +26,20 @@
             </NavLink>
         </div>
 
+        <AuthorizeView>
+            <Authorized>
+                <div class="nav-item px-3 mt-auto">
+                    <span class="nav-link text-white-50 small">@context.User.Identity?.Name</span>
+                </div>
+                <div class="nav-item px-3">
+                    <form method="post" action="/account/logout">
+                        <AntiforgeryToken />
+                        <button type="submit" class="nav-link btn btn-link text-white">
+                            <span class="bi bi-box-arrow-left" aria-hidden="true"></span> Sign Out
+                        </button>
+                    </form>
+                </div>
+            </Authorized>
+        </AuthorizeView>
     </nav>
 </div>

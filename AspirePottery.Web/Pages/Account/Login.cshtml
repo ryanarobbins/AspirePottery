@@ -1,0 +1,52 @@
+@page
+@model AspirePottery.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Sign In";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In – Clay &amp; Fire Studio</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/app.css" />
+</head>
+<body class="d-flex align-items-center justify-content-center min-vh-100 bg-light">
+<div class="card shadow-sm" style="width: 100%; max-width: 420px;">
+    <div class="card-body p-4">
+        <h2 class="card-title mb-1 text-center">Clay &amp; Fire Studio</h2>
+        <p class="text-center text-muted mb-4">Sign in to manage the pottery studio</p>
+
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+            <div class="mb-3 form-check">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label"></label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Sign In</button>
+        </form>
+
+        <hr />
+        <p class="text-center mb-0 small">
+            Don't have an account? <a href="/account/register">Register</a>
+        </p>
+    </div>
+</div>
+
+<partial name="_ValidationScriptsPartial" />
+</body>
+</html>

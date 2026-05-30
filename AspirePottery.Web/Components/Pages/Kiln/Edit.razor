@@ -1,5 +1,6 @@
 @page "/kiln/new"
 @page "/kiln/{Id:int}/edit"
+@attribute [Authorize]
 @inject PotteryApiClient Api
 @inject NavigationManager Nav
 @rendermode InteractiveServer

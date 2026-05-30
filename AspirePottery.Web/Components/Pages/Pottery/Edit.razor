@@ -1,5 +1,6 @@
 @page "/pottery/new"
 @page "/pottery/{Id:int}/edit"
+@attribute [Authorize]
 @inject PotteryApiClient Api
 @inject NavigationManager Nav
 @rendermode InteractiveServer
