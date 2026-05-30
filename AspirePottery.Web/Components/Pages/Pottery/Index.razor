@@ -24,6 +24,7 @@ else
     <table class="table table-hover align-middle">
         <thead>
             <tr>
+                <th style="width:72px"></th>
                 <th>Name</th>
                 <th>Clay Type</th>
                 <th>Status</th>
@@ -36,6 +37,20 @@ else
             @foreach (var item in items)
             {
                 <tr>
+                    <td>
+                        @if (item.PictureBlobName is not null)
+                        {
+                            <img src="/pictures/@item.Id"
+                                 alt="@item.Name"
+                                 style="width:56px;height:56px;object-fit:cover;border-radius:4px;" />
+                        }
+                        else
+                        {
+                            <div style="width:56px;height:56px;background:#f0f0f0;border-radius:4px;display:flex;align-items:center;justify-content:center;">
+                                <span class="text-muted small">—</span>
+                            </div>
+                        }
+                    </td>
                     <td>@item.Name</td>
                     <td>@item.ClayType</td>
                     <td><span class="badge @StatusBadge(item.Status)">@StatusLabel(item.Status)</span></td>

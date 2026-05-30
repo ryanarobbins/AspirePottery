@@ -82,6 +82,21 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages();
 
+// Proxy picture requests to the ApiService so the browser never needs
+// a direct connection to the API — works the same locally and in the cloud.
+app.MapGet("/pictures/{id:int}", async (int id, PotteryApiClient api) =>
+{
+    try
+    {
+        var stream = await api.GetPictureStreamAsync(id);
+        return Results.Stream(stream, "image/jpeg");
+    }
+    catch
+    {
+        return Results.NotFound();
+    }
+}).AllowAnonymous();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

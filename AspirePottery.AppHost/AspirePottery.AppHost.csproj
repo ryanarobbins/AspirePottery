@@ -9,8 +9,12 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\AspirePottery.ApiService\AspirePottery.ApiService.csproj"/>
-        <ProjectReference Include="..\AspirePottery.Web\AspirePottery.Web.csproj"/>
+        <ProjectReference Include="..\AspirePottery.ApiService\AspirePottery.ApiService.csproj" />
+        <ProjectReference Include="..\AspirePottery.Web\AspirePottery.Web.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Aspire.Hosting.Azure.Storage" Version="13.3.5" />
     </ItemGroup>
 
 </Project>

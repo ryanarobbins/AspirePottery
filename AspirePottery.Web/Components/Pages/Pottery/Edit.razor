@@ -58,12 +58,42 @@ else
         <button type="submit" class="btn btn-primary">Save</button>
         <a class="btn btn-outline-secondary ms-2" href="/pottery">Cancel</a>
     </EditForm>
+
+    @if (Id is not null)
+    {
+        <hr class="my-4" />
+        <h5>Photo</h5>
+
+        @if (model.PictureBlobName is not null)
+        {
+            <div class="mb-3">
+                <img src="/pictures/@Id"
+                     alt="@model.Name"
+                     style="max-width:300px;max-height:300px;object-fit:cover;border-radius:6px;" />
+            </div>
+            <button class="btn btn-outline-danger btn-sm mb-3" @onclick="DeletePicture">Remove photo</button>
+        }
+
+        <div class="mb-3">
+            <label class="form-label">@(model.PictureBlobName is null ? "Upload a photo" : "Replace photo")</label>
+            <InputFile class="form-control" OnChange="UploadPicture" accept="image/*" />
+            @if (uploadError is not null)
+            {
+                <div class="text-danger small mt-1">@uploadError</div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-muted small mt-3">Save the piece first, then you can add a photo.</p>
+    }
 }
 
 @code {
     [Parameter] public int? Id { get; set; }
 
     private PotteryItem? model;
+    private string? uploadError;
 
     protected override async Task OnInitializedAsync()
     {
@@ -82,5 +112,37 @@ else
             await Api.UpdatePotteryItemAsync(Id.Value, model);
 
         Nav.NavigateTo("/pottery");
+    }
+
+    private async Task UploadPicture(InputFileChangeEventArgs e)
+    {
+        if (Id is null || model is null) return;
+        uploadError = null;
+
+        var file = e.File;
+        if (!file.ContentType.StartsWith("image/"))
+        {
+            uploadError = "Please select an image file.";
+            return;
+        }
+
+        try
+        {
+            const long maxBytes = 5 * 1024 * 1024; // 5 MB
+            await using var stream = file.OpenReadStream(maxBytes);
+            await Api.UploadPictureAsync(Id.Value, stream, file.Name, file.ContentType);
+            model.PictureBlobName = file.Name; // mark as having a picture
+        }
+        catch (Exception ex)
+        {
+            uploadError = $"Upload failed: {ex.Message}";
+        }
+    }
+
+    private async Task DeletePicture()
+    {
+        if (Id is null || model is null) return;
+        await Api.DeletePictureAsync(Id.Value);
+        model.PictureBlobName = null;
     }
 }

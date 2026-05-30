@@ -1,6 +1,8 @@
 using AspirePottery.ApiService.Data;
 using AspirePottery.ApiService.Data.Models;
 using AspirePottery.ApiService.Sms;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +15,10 @@ builder.Services.AddDbContext<PotteryDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("pottery-db")
         ?? "Data Source=pottery.db"));
 
+// Aspire injects the Azurite (local) or Azure Storage (cloud) connection string
+builder.AddAzureBlobServiceClient("pottery-blobs");
+
+// SMS service — ConsoleSmsService locally, TwilioSmsService when credentials present
 if (builder.Configuration["Sms:AccountSid"] is not null)
     builder.Services.AddSingleton<ISmsService, TwilioSmsService>();
 else
@@ -25,12 +31,16 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
-// Migrate and seed on startup
+// Migrate, seed, and ensure blob container exists on startup
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<PotteryDbContext>();
     db.Database.Migrate();
     DbSeeder.Seed(db);
+
+    var blobServiceClient = scope.ServiceProvider.GetRequiredService<BlobServiceClient>();
+    var container = blobServiceClient.GetBlobContainerClient("pottery-images");
+    await container.CreateIfNotExistsAsync(PublicAccessType.None);
 }
 
 // ---------------------------------------------------------------------------
@@ -83,12 +93,88 @@ app.MapPut("/pottery/{id:int}", async (int id, PotteryItem updated, PotteryDbCon
     return Results.Ok(item);
 });
 
-app.MapDelete("/pottery/{id:int}", async (int id, PotteryDbContext db) =>
+app.MapDelete("/pottery/{id:int}", async (int id, PotteryDbContext db, BlobServiceClient blobServiceClient) =>
 {
     var item = await db.PotteryItems.FindAsync(id);
     if (item is null) return Results.NotFound();
+
+    // Clean up blob if one exists
+    if (item.PictureBlobName is not null)
+    {
+        var container = blobServiceClient.GetBlobContainerClient("pottery-images");
+        await container.GetBlobClient(item.PictureBlobName).DeleteIfExistsAsync();
+    }
+
     db.PotteryItems.Remove(item);
     await db.SaveChangesAsync();
+    return Results.NoContent();
+});
+
+// ---------------------------------------------------------------------------
+// Picture endpoints
+// ---------------------------------------------------------------------------
+
+app.MapPost("/pottery/{id:int}/picture", async (
+    int id,
+    IFormFile file,
+    PotteryDbContext db,
+    BlobServiceClient blobServiceClient) =>
+{
+    var item = await db.PotteryItems.FindAsync(id);
+    if (item is null) return Results.NotFound();
+
+    var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+    var blobName = $"{id}{ext}";
+
+    var container = blobServiceClient.GetBlobContainerClient("pottery-images");
+    var blob = container.GetBlobClient(blobName);
+
+    await using var stream = file.OpenReadStream();
+    await blob.UploadAsync(stream, new BlobUploadOptions
+    {
+        HttpHeaders = new BlobHttpHeaders { ContentType = file.ContentType }
+    });
+
+    item.PictureBlobName = blobName;
+    await db.SaveChangesAsync();
+
+    return Results.Ok(new { blobName });
+})
+.DisableAntiforgery(); // multipart uploads don't carry the antiforgery token
+
+app.MapGet("/pottery/{id:int}/picture", async (
+    int id,
+    PotteryDbContext db,
+    BlobServiceClient blobServiceClient) =>
+{
+    var item = await db.PotteryItems.FindAsync(id);
+    if (item?.PictureBlobName is null) return Results.NotFound();
+
+    var container = blobServiceClient.GetBlobContainerClient("pottery-images");
+    var blob = container.GetBlobClient(item.PictureBlobName);
+
+    var download = await blob.DownloadStreamingAsync();
+    var props = await blob.GetPropertiesAsync();
+
+    return Results.Stream(download.Value.Content, props.Value.ContentType);
+});
+
+app.MapDelete("/pottery/{id:int}/picture", async (
+    int id,
+    PotteryDbContext db,
+    BlobServiceClient blobServiceClient) =>
+{
+    var item = await db.PotteryItems.FindAsync(id);
+    if (item is null) return Results.NotFound();
+
+    if (item.PictureBlobName is not null)
+    {
+        var container = blobServiceClient.GetBlobContainerClient("pottery-images");
+        await container.GetBlobClient(item.PictureBlobName).DeleteIfExistsAsync();
+        item.PictureBlobName = null;
+        await db.SaveChangesAsync();
+    }
+
     return Results.NoContent();
 });
 

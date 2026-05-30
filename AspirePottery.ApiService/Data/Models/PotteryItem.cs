@@ -18,6 +18,7 @@ public class PotteryItem
     public PotteryStatus Status { get; set; }
     public required string ArtistName { get; set; }
     public string? ContactPhone { get; set; }
+    public string? PictureBlobName { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

@@ -16,6 +16,7 @@ public class PotteryItem
     public PotteryStatus Status { get; set; }
     public string ArtistName { get; set; } = "";
     public string? ContactPhone { get; set; }
+    public string? PictureBlobName { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; }
 }
@@ -67,6 +68,25 @@ public class PotteryApiClient(HttpClient http)
     public async Task DeletePotteryItemAsync(int id)
     {
         var response = await http.DeleteAsync($"/pottery/{id}");
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task UploadPictureAsync(int id, Stream imageStream, string fileName, string contentType)
+    {
+        var content = new MultipartFormDataContent();
+        var streamContent = new StreamContent(imageStream);
+        streamContent.Headers.ContentType = new(contentType);
+        content.Add(streamContent, "file", fileName);
+        var response = await http.PostAsync($"/pottery/{id}/picture", content);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public Task<Stream> GetPictureStreamAsync(int id) =>
+        http.GetStreamAsync($"/pottery/{id}/picture");
+
+    public async Task DeletePictureAsync(int id)
+    {
+        var response = await http.DeleteAsync($"/pottery/{id}/picture");
         response.EnsureSuccessStatusCode();
     }
 
